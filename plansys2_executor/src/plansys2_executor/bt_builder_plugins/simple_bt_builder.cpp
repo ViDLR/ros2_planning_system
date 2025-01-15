@@ -70,13 +70,24 @@ SimpleBTBuilder::is_action_executable(
   std::vector<plansys2::Predicate> & predicates,
   std::vector<plansys2::Function> & functions) const
 {
+
+  std::cout << "Checking if action is executable: " << action.action.get_action_string() << std::endl;
+
   if (action.action.is_action()) {
-    return check(action.action.get_overall_requirements(), predicates, functions);
+    bool result = check(action.action.get_overall_requirements(), predicates, functions);
+    std::cout << "Executable based on overall requirements: " << result << std::endl;
+    return result;
   }
 
-  return check(action.action.get_at_start_requirements(), predicates, functions) &&
-         check(action.action.get_at_end_requirements(), predicates, functions) &&
-         check(action.action.get_overall_requirements(), predicates, functions);
+  bool start_req = check(action.action.get_at_start_requirements(), predicates, functions);
+  bool end_req = check(action.action.get_at_end_requirements(), predicates, functions);
+  bool overall_req = check(action.action.get_overall_requirements(), predicates, functions);
+
+  std::cout << "At Start Requirements: " << start_req 
+            << ", At End Requirements: " << end_req 
+            << ", Overall Requirements: " << overall_req << std::endl;
+
+  return start_req && end_req && overall_req;
 }
 
 ActionNode::Ptr
@@ -90,6 +101,11 @@ SimpleBTBuilder::get_node_satisfy(
   }
 
   ActionNode::Ptr ret = nullptr;
+
+  // LOGGING
+  std::cout << "Checking requirement: " << parser::pddl::toString(requirement)
+          << " against node: " << node->action.action.get_action_string() << std::endl;
+
 
   // Get the state prior to applying the effects
   auto predicates = node->predicates;
@@ -108,6 +124,7 @@ SimpleBTBuilder::get_node_satisfy(
   bool satisfied_after = check(requirement, predicates, functions);
 
   if (satisfied_after && !satisfied_before) {
+    std::cout << "Requirement satisfied by node: " << node->action.action.get_action_string() << std::endl;
     ret = node;
   }
 
@@ -239,6 +256,7 @@ SimpleBTBuilder::get_roots(
   auto it = action_sequence.begin();
   while (it != action_sequence.end()) {
     const auto & action = *it;
+    std::cout << "Evaluating root action: " << action.action.get_action_string() << std::endl;
     if (is_action_executable(action, predicates, functions) &&
       is_parallelizable(action, predicates, functions, ret))
     {
@@ -249,6 +267,7 @@ SimpleBTBuilder::get_roots(
       new_root->predicates = predicates;
       new_root->functions = functions;
 
+      std::cout << "Action added as root: " << action.action.get_action_string() << std::endl;
       ret.push_back(new_root);
       it = action_sequence.erase(it);
     } else {
@@ -340,6 +359,33 @@ SimpleBTBuilder::get_graph(const plansys2_msgs::msg::Plan & current_plan)
   auto action_sequence = get_plan_actions(current_plan);
   auto predicates = problem_client_->getPredicates();
   auto functions = problem_client_->getFunctions();
+
+  // LOGGING
+  // Log initial predicates
+    std::cout << "Initial Predicates:" << std::endl;
+    for (const auto &predicate : predicates) {
+        plansys2_msgs::msg::Tree tree;
+        tree.nodes.emplace_back(parser::pddl::fromStringPredicate(predicate.name));
+        std::cout << parser::pddl::toStringPredicate(tree, 0, false) << std::endl;
+    }
+
+    // Log initial functions
+    std::cout << "Initial Functions:" << std::endl;
+    for (const auto &function : functions) {
+        plansys2_msgs::msg::Tree tree;
+        tree.nodes.emplace_back(parser::pddl::fromStringFunction(function.name));
+        std::cout << parser::pddl::toStringFunction(tree, 0, false) << std::endl;
+    }
+
+    // Log actions in the plan
+    std::cout << "Actions in the Plan:" << std::endl;
+    for (const auto &action : current_plan.items) {
+        std::cout << "Action: " << action.action 
+                  << ", Start: " << action.time 
+                  << ", Duration: " << action.duration 
+                  << std::endl;
+    }
+
 
   // Get root actions that can be run in parallel
   graph->roots = get_roots(action_sequence, predicates, functions, node_counter);

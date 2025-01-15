@@ -112,7 +112,6 @@ ExecutorNode::ExecutorNode()
   bt_builder_loader_("plansys2_executor", "plansys2::BTBuilder"),
   executor_state_(IDLE_STATE)
 {
-  RCLCPP_INFO(this->get_logger(), "DEPUIS LE DEBUT !!! TIN TIN TIN");
   using namespace std::placeholders;
 
   this->declare_parameter<std::string>("default_action_bt_xml_filename", "");
@@ -474,6 +473,7 @@ bool
 ExecutorNode::get_tree_from_plan(PlanRuntineInfo & runtime_info)
 {
   auto bt_builder_plugin = this->get_parameter("bt_builder_plugin").as_string();
+  RCLCPP_INFO(get_logger(), "bt_builder_plugin %s",bt_builder_plugin.c_str());
   if (bt_builder_plugin.empty()) {
     bt_builder_plugin = "SimpleBTBuilder";
   }
@@ -484,7 +484,7 @@ ExecutorNode::get_tree_from_plan(PlanRuntineInfo & runtime_info)
   } catch (pluginlib::PluginlibException & ex) {
     RCLCPP_ERROR(get_logger(), "pluginlib error: %s", ex.what());
   }
-
+  
   if (bt_builder_plugin == "SimpleBTBuilder") {
     bt_builder->initialize(action_bt_xml_);
   } else if (bt_builder_plugin == "STNBTBuilder") {

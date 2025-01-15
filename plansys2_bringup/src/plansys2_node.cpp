@@ -32,7 +32,7 @@ int main(int argc, char ** argv)
 
   rclcpp::init(argc, argv);
 
-  rclcpp::experimental::executors::EventsExecutor exe;
+  rclcpp::executors::MultiThreadedExecutor exe;
 
   auto domain_node = std::make_shared<plansys2::DomainExpertNode>();
   auto problem_node = std::make_shared<plansys2::ProblemExpertNode>();
