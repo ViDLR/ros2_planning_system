@@ -491,8 +491,8 @@ ExecutorNode::get_tree_from_plan(PlanRuntineInfo & runtime_info)
     bt_builder_plugin = "SimpleBTBuilder";
     bt_builder->initialize(action_bt_xml_);
     RCLCPP_WARN(get_logger(), "STN disabled until fixed. Using SimpleBTBuilder instead");
-    // auto precision = this->get_parameter("action_time_precision").as_int();
-    // bt_builder->initialize(start_action_bt_xml_, end_action_bt_xml_, precision);
+    auto precision = this->get_parameter("action_time_precision").as_int();
+    bt_builder->initialize(start_action_bt_xml_, end_action_bt_xml_, precision);
   }
 
   auto bt_xml_tree = bt_builder->get_tree(runtime_info.complete_plan);
@@ -524,6 +524,7 @@ ExecutorNode::get_tree_from_plan(PlanRuntineInfo & runtime_info)
   factory.registerNodeType<ApplyAtEndEffect>("ApplyAtEndEffect");
   factory.registerNodeType<CheckTimeout>("CheckTimeout");
 
+  RCLCPP_INFO(get_logger(), "bt_builder BT::Blackboard::create started");
   auto blackboard = BT::Blackboard::create();
 
   blackboard->set("action_map", runtime_info.action_map);
@@ -533,9 +534,12 @@ ExecutorNode::get_tree_from_plan(PlanRuntineInfo & runtime_info)
   blackboard->set("problem_client", problem_client_);
   blackboard->set("bt_builder", bt_builder);
 
+  RCLCPP_INFO(get_logger(), "bt_builder createTreeFromText started");
   runtime_info.current_tree = std::make_shared<TreeInfo>();
   *runtime_info.current_tree = {
     factory.createTreeFromText(bt_xml_tree, blackboard), blackboard, bt_builder};
+
+  RCLCPP_INFO(get_logger(), "bt_builder createTreeFromText finished");
   return true;
 }
 
@@ -649,17 +653,22 @@ ExecutorNode::execute_plan()
 
   executing_plan_pub_->publish(*complete_plan_);
 
+  RCLCPP_INFO(get_logger(), "we enter from here ?");
+
   if (!init_plan_for_execution(runtime_info)) {
     result->result = plansys2_msgs::action::ExecutePlan::Result::FAILURE;
     current_goal_handle_->succeed(result);
     return;
   }
 
+  RCLCPP_INFO(get_logger(), "we finish too");
+
   executor_state_ = EXECUTING_STATE;
 
   rclcpp::Rate rate(10);
   auto status = BT::NodeStatus::RUNNING;
 
+  RCLCPP_INFO(get_logger(), "before the while loop");
   while (status == BT::NodeStatus::RUNNING && !cancel_plan_requested_) {
     if (replan_requested_) {
       runtime_info.complete_plan = current_goal_handle_->get_goal()->plan;
@@ -672,6 +681,7 @@ ExecutorNode::execute_plan()
         return;
       }
     }
+
 
     try {
       status = runtime_info.current_tree->tree.tickOnce();
@@ -698,6 +708,8 @@ ExecutorNode::execute_plan()
 
     rate.sleep();
   }
+
+  RCLCPP_INFO(get_logger(), "after");
 
   if (cancel_plan_requested_) {
     cancel_all_running_actions(runtime_info);
@@ -755,6 +767,7 @@ ExecutorNode::handle_accepted(const std::shared_ptr<GoalHandleExecutePlan> goal_
   if (executor_state_ != EXECUTING_STATE) {
     using namespace std::placeholders;
     current_goal_handle_ = goal_handle;
+    RCLCPP_INFO(get_logger(), "handle accepted");
 
     std::thread{std::bind(&ExecutorNode::execute_plan, this)}.detach();
   } else {

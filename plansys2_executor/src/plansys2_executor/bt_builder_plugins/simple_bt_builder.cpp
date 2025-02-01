@@ -360,31 +360,31 @@ SimpleBTBuilder::get_graph(const plansys2_msgs::msg::Plan & current_plan)
   auto predicates = problem_client_->getPredicates();
   auto functions = problem_client_->getFunctions();
 
-  // LOGGING
-  // Log initial predicates
-    std::cout << "Initial Predicates:" << std::endl;
-    for (const auto &predicate : predicates) {
-        plansys2_msgs::msg::Tree tree;
-        tree.nodes.emplace_back(parser::pddl::fromStringPredicate(predicate.name));
-        std::cout << parser::pddl::toStringPredicate(tree, 0, false) << std::endl;
-    }
+  // // LOGGING
+  // // Log initial predicates
+  //   std::cout << "Initial Predicates:" << std::endl;
+  //   for (const auto &predicate : predicates) {
+  //       plansys2_msgs::msg::Tree tree;
+  //       tree.nodes.emplace_back(parser::pddl::fromStringPredicate(predicate.name));
+  //       std::cout << parser::pddl::toStringPredicate(tree, 0, false) << std::endl;
+  //   }
 
-    // Log initial functions
-    std::cout << "Initial Functions:" << std::endl;
-    for (const auto &function : functions) {
-        plansys2_msgs::msg::Tree tree;
-        tree.nodes.emplace_back(parser::pddl::fromStringFunction(function.name));
-        std::cout << parser::pddl::toStringFunction(tree, 0, false) << std::endl;
-    }
+  //   // Log initial functions
+  //   std::cout << "Initial Functions:" << std::endl;
+  //   for (const auto &function : functions) {
+  //       plansys2_msgs::msg::Tree tree;
+  //       tree.nodes.emplace_back(parser::pddl::fromStringFunction(function.name));
+  //       std::cout << parser::pddl::toStringFunction(tree, 0, false) << std::endl;
+  //   }
 
-    // Log actions in the plan
-    std::cout << "Actions in the Plan:" << std::endl;
-    for (const auto &action : current_plan.items) {
-        std::cout << "Action: " << action.action 
-                  << ", Start: " << action.time 
-                  << ", Duration: " << action.duration 
-                  << std::endl;
-    }
+  //   // Log actions in the plan
+  //   std::cout << "Actions in the Plan:" << std::endl;
+  //   for (const auto &action : current_plan.items) {
+  //       std::cout << "Action: " << action.action 
+  //                 << ", Start: " << action.time 
+  //                 << ", Duration: " << action.duration 
+  //                 << std::endl;
+  //   }
 
 
   // Get root actions that can be run in parallel
@@ -488,10 +488,11 @@ SimpleBTBuilder::get_graph(const plansys2_msgs::msg::Plan & current_plan)
         parser::pddl::toString(req) << "]" << std::endl;
     }
 
-    // Return and empyt graph to fail the serveice call
-    if (!requirements.empty()) {
-      return nullptr;
-    }
+    // Quick solution to the concurrent action problem, remove null go back
+    // Return and empyt graph to fail the service call
+    // if (!requirements.empty()) {
+    //   return nullptr;
+    // }
 
     action_sequence.erase(action_sequence.begin());
   }
@@ -505,8 +506,9 @@ SimpleBTBuilder::get_tree(const plansys2_msgs::msg::Plan & current_plan)
   graph_ = get_graph(current_plan);
 
   // If graph was not generated, return an empty string.
-  // This can be used to fails the serveice call
+  // This can be used to fails the service call
   if (!graph_) {
+    std::cout << "graph not generated:" << std::endl;
     return "";
   }
 

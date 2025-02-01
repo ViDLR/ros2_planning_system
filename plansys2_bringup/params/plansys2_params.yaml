@@ -4,15 +4,15 @@ planner_client:
 planner:
   ros__parameters:
     plan_solver_timeout: 15.0  
-    plan_solver_plugins: ["POPF"]
+    plan_solver_plugins: ["ARMS"]
     POPF:
       plugin: "plansys2/POPFPlanSolver"
     TFD:
       plugin: "plansys2/TFDPlanSolver"
     OPTIC:
       plugin: "plansys2/OPTICPlanSolver"
-    IROS:
-      plugin: "plansys2/IROSPlanSolver"
+    ARMS:
+      plugin: "plansys2/ARMSPlanSolver"
 executor:
   ros__parameters:
     #bt_builder_plugin: "SimpleBTBuilder"
