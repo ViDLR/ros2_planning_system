@@ -1,0 +1,9 @@
+string domain
+string problem
+string mode  # "full" or "replan"
+string[] paths  # Only for replanning specific paths
+---
+bool success
+string error_info
+plansys2_msgs/Plan[] plans  # List of plans, one per path
+

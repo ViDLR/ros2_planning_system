@@ -71,11 +71,11 @@ SimpleBTBuilder::is_action_executable(
   std::vector<plansys2::Function> & functions) const
 {
 
-  std::cout << "Checking if action is executable: " << action.action.get_action_string() << std::endl;
+  // std::cout << "Checking if action is executable: " << action.action.get_action_string() << std::endl;
 
   if (action.action.is_action()) {
     bool result = check(action.action.get_overall_requirements(), predicates, functions);
-    std::cout << "Executable based on overall requirements: " << result << std::endl;
+    // std::cout << "Executable based on overall requirements: " << result << std::endl;
     return result;
   }
 
@@ -83,9 +83,9 @@ SimpleBTBuilder::is_action_executable(
   bool end_req = check(action.action.get_at_end_requirements(), predicates, functions);
   bool overall_req = check(action.action.get_overall_requirements(), predicates, functions);
 
-  std::cout << "At Start Requirements: " << start_req 
-            << ", At End Requirements: " << end_req 
-            << ", Overall Requirements: " << overall_req << std::endl;
+  // std::cout << "At Start Requirements: " << start_req 
+  //           << ", At End Requirements: " << end_req 
+  //           << ", Overall Requirements: " << overall_req << std::endl;
 
   return start_req && end_req && overall_req;
 }
@@ -102,9 +102,9 @@ SimpleBTBuilder::get_node_satisfy(
 
   ActionNode::Ptr ret = nullptr;
 
-  // LOGGING
-  std::cout << "Checking requirement: " << parser::pddl::toString(requirement)
-          << " against node: " << node->action.action.get_action_string() << std::endl;
+  // // LOGGING
+  // std::cout << "Checking requirement: " << parser::pddl::toString(requirement)
+  //         << " against node: " << node->action.action.get_action_string() << std::endl;
 
 
   // Get the state prior to applying the effects
@@ -124,7 +124,7 @@ SimpleBTBuilder::get_node_satisfy(
   bool satisfied_after = check(requirement, predicates, functions);
 
   if (satisfied_after && !satisfied_before) {
-    std::cout << "Requirement satisfied by node: " << node->action.action.get_action_string() << std::endl;
+    // std::cout << "Requirement satisfied by node: " << node->action.action.get_action_string() << std::endl;
     ret = node;
   }
 
@@ -483,10 +483,10 @@ SimpleBTBuilder::get_graph(const plansys2_msgs::msg::Plan & current_plan)
     // Check any requirements that do not have satisfying nodes.
     // These should be satisfied by the initial state.
     remove_existing_requirements(requirements, predicates, functions);
-    for (const auto & req : requirements) {
-      std::cerr << "[ERROR] requirement not met: [" <<
-        parser::pddl::toString(req) << "]" << std::endl;
-    }
+    // for (const auto & req : requirements) {
+      // std::cerr << "[ERROR] requirement not met: [" <<
+        // parser::pddl::toString(req) << "]" << std::endl;
+    // }
 
     // Quick solution to the concurrent action problem, remove null go back
     // Return and empyt graph to fail the service call

@@ -103,6 +103,13 @@ PlannerNode::on_configure(const rclcpp_lifecycle::State & state)
       this, std::placeholders::_1, std::placeholders::_2,
       std::placeholders::_3));
 
+  get_multi_path_plan_service_ = create_service<plansys2_msgs::srv::GetPlanMultiPathPlan>(
+    "planner/get_multi_path_plan",
+    std::bind(
+      &PlannerNode::get_multi_path_plan_service_callback,
+      this, std::placeholders::_1, std::placeholders::_2,
+      std::placeholders::_3));
+
   validate_domain_service_ = create_service<plansys2_msgs::srv::ValidateDomain>(
     "planner/validate_domain",
     std::bind(
@@ -174,6 +181,30 @@ PlannerNode::get_plan_service_callback(
     response->error_info = "Plan not found";
   }
 }
+
+void 
+PlannerNode::get_multi_path_plan_service_callback(
+  const std::shared_ptr<rmw_request_id_t> request_header,
+  const std::shared_ptr<plansys2_msgs::srv::GetPlanMultiPathPlan::Request> request,
+  const std::shared_ptr<plansys2_msgs::srv::GetPlanMultiPathPlan::Response> response)
+{
+  std::string plan_mode = request->mode;
+  std::vector<std::string> target_paths = request->paths;
+
+  RCLCPP_INFO(this->get_logger(), "Received multi-path plan request. Mode: %s", plan_mode.c_str());
+
+  auto plans = solvers_.begin()->second->getMultiPathPlan(
+    request->domain, request->problem, get_namespace(), solver_timeout_, plan_mode, target_paths);
+
+  if (!plans.empty()) {
+    response->success = true;
+    response->plans = plans;
+  } else {
+    response->success = false;
+    response->error_info = "No valid multi-path plans found";
+  }
+}
+
 
 void
 PlannerNode::validate_domain_service_callback(

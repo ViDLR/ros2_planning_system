@@ -42,6 +42,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/GetDomainConstants.srv"
   "srv/GetNodeDetails.srv"
   "srv/GetPlan.srv"
+  "srv/GetPlanMultiPathPlan.srv"
   "srv/GetOrderedSubGoals.srv"
   "srv/GetProblem.srv"
   "srv/GetProblemGoal.srv"

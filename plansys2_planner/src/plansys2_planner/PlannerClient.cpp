@@ -29,6 +29,8 @@ PlannerClient::PlannerClient()
 
   get_plan_client_ = node_->create_client<plansys2_msgs::srv::GetPlan>("planner/get_plan");
 
+  get_multi_path_plan_client_ = node_->create_client<plansys2_msgs::srv::GetPlanMultiPathPlan>("planner/get_multi_path_plan");
+
   double timeout;
   node_->declare_parameter("plan_solver_timeout", timeout);
 
@@ -38,6 +40,56 @@ PlannerClient::PlannerClient()
     node_->get_logger(), "Planner CLient created with timeout %g",
     solver_timeout_.seconds());
 }
+
+std::vector<plansys2_msgs::msg::Plan>
+PlannerClient::getMultiPathPlan(
+  const std::string &domain, 
+  const std::string &problem,
+  const std::string &node_namespace, 
+  const rclcpp::Duration solver_timeout,
+  const std::string &mode, 
+  const std::vector<std::string> &paths)
+{
+  // Ensure the service is available before sending the request
+  while (!get_multi_path_plan_client_->wait_for_service(std::chrono::seconds(30))) {
+    if (!rclcpp::ok()) {
+      return {};
+    }
+    RCLCPP_ERROR_STREAM(
+      node_->get_logger(),
+      get_plan_client_->get_service_name() <<
+        " service  client: waiting for service to appear...");
+  }
+  
+  RCLCPP_INFO(node_->get_logger(), "Calling Get Multi-Path Plan service");
+
+  auto request = std::make_shared<plansys2_msgs::srv::GetPlanMultiPathPlan::Request>();
+  request->domain = domain;
+  request->problem = problem;
+  request->mode = mode;
+  request->paths = paths;
+
+  auto future_result = get_multi_path_plan_client_->async_send_request(request);
+
+  auto outresult = rclcpp::spin_until_future_complete(node_, future_result, std::chrono::seconds(15));
+
+
+  if (outresult != rclcpp::FutureReturnCode::SUCCESS) {
+    RCLCPP_ERROR(node_->get_logger(), "Get Multi-Path Plan service call failed.");
+    return {};
+  }
+
+  auto result = future_result.get();
+  if (result->success) {
+    RCLCPP_INFO(node_->get_logger(), "Successfully retrieved multi-path plans.");
+    return result->plans;
+  } else {
+    RCLCPP_ERROR(node_->get_logger(), "Failed: %s", result->error_info.c_str());
+    return {};
+  }
+}
+
+
 
 std::optional<plansys2_msgs::msg::Plan>
 PlannerClient::getPlan(

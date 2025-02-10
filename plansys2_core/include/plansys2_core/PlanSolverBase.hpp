@@ -58,6 +58,23 @@ public:
     const rclcpp::Duration solver_timeout = 15s) = 0;
 
   /**
+   * @brief Returns a decomposed plans given a PDDL domain and problem definition.
+   * @param domain The PDDL domain as a string.
+   * @param problem The PDDL problem definition as a string.
+   * @param node The mode for the use of the problem decomposer, "full" or "paths"
+   * @param paths A vector containing the paths that need to be replanned.
+   * @return An a vector containing the resulting plans, if one was found.
+  */
+
+
+  virtual std::vector<plansys2_msgs::msg::Plan> getMultiPathPlan(
+    const std::string &domain, const std::string &problem,
+    const std::string &node_namespace = "",
+    const rclcpp::Duration solver_timeout = rclcpp::Duration(15, 0),
+    const std::string &mode = "full",
+    const std::vector<std::string> &paths = {"path1"}) = 0;
+
+  /**
    * @brief Exposes a capability to validate a PDDL domain.
    * @param domain The PDDL domain as a string.
    * @param node_namespace The node namespace.

@@ -22,6 +22,7 @@
 #include "plansys2_planner/PlannerInterface.hpp"
 
 #include "plansys2_msgs/srv/get_plan.hpp"
+#include "plansys2_msgs/srv/get_plan_multi_path_plan.hpp"
 
 #include "rclcpp/rclcpp.hpp"
 
@@ -37,9 +38,19 @@ public:
     const std::string & domain, const std::string & problem,
     const std::string & node_namespace = "");
 
+  std::vector<plansys2_msgs::msg::Plan> getMultiPathPlan(
+    const std::string &domain, const std::string &problem,
+    const std::string &node_namespace = "",
+    const rclcpp::Duration solver_timeout = rclcpp::Duration(15, 0),
+    const std::string &mode = "full",
+    const std::vector<std::string> &paths = {"path1"});
+
 private:
   rclcpp::Client<plansys2_msgs::srv::GetPlan>::SharedPtr
     get_plan_client_;
+  
+  rclcpp::Client<plansys2_msgs::srv::GetPlanMultiPathPlan>::SharedPtr
+    get_multi_path_plan_client_;
 
   rclcpp::Node::SharedPtr node_;
   rclcpp::Duration solver_timeout_ = rclcpp::Duration(15, 0);
