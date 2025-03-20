@@ -36,13 +36,12 @@ PlannerClient::PlannerClient()
 
   node_->get_parameter("plan_solver_timeout", timeout);
   solver_timeout_ = rclcpp::Duration((int32_t)timeout, 0);
-  RCLCPP_INFO(
-    node_->get_logger(), "Planner CLient created with timeout %g",
-    solver_timeout_.seconds());
+  // RCLCPP_INFO(
+  //   node_->get_logger(), "Planner CLient created with timeout %g",
+  //   solver_timeout_.seconds());
 }
 
-std::vector<plansys2_msgs::msg::Plan>
-PlannerClient::getMultiPathPlan(
+std::vector<plansys2_msgs::msg::Plan> PlannerClient::getMultiPathPlan(
   const std::string &domain, 
   const std::string &problem,
   const std::string &node_namespace, 
@@ -50,7 +49,6 @@ PlannerClient::getMultiPathPlan(
   const std::string &mode, 
   const std::vector<std::string> &paths)
 {
-  // Ensure the service is available before sending the request
   while (!get_multi_path_plan_client_->wait_for_service(std::chrono::seconds(30))) {
     if (!rclcpp::ok()) {
       return {};
@@ -58,7 +56,7 @@ PlannerClient::getMultiPathPlan(
     RCLCPP_ERROR_STREAM(
       node_->get_logger(),
       get_plan_client_->get_service_name() <<
-        " service  client: waiting for service to appear...");
+        " service client: waiting for service to appear...");
   }
   
   RCLCPP_INFO(node_->get_logger(), "Calling Get Multi-Path Plan service");
@@ -71,8 +69,8 @@ PlannerClient::getMultiPathPlan(
 
   auto future_result = get_multi_path_plan_client_->async_send_request(request);
 
-  auto outresult = rclcpp::spin_until_future_complete(node_, future_result, std::chrono::seconds(15));
-
+  auto outresult = rclcpp::spin_until_future_complete(node_, future_result, 
+    std::chrono::seconds(300));
 
   if (outresult != rclcpp::FutureReturnCode::SUCCESS) {
     RCLCPP_ERROR(node_->get_logger(), "Get Multi-Path Plan service call failed.");
@@ -81,13 +79,27 @@ PlannerClient::getMultiPathPlan(
 
   auto result = future_result.get();
   if (result->success) {
-    RCLCPP_INFO(node_->get_logger(), "Successfully retrieved multi-path plans.");
+    RCLCPP_INFO(node_->get_logger(), "Successfully retrieved multi-path plans. Found %lu plans.", result->plans.size());
+
+    std::vector<std::string> found_paths;
+    size_t plan_idx = 0;
+    for (const auto &plan : result->plans) {
+        // Generate path names based on the expected structure
+        std::string path_name = "PATH_" + std::to_string(plan_idx);
+        found_paths.push_back(path_name);
+        plan_idx++;
+    }
+
+    RCLCPP_INFO(node_->get_logger(), "Paths received: [%s]", fmt::format("{}", fmt::join(found_paths, ", ")).c_str());
+
     return result->plans;
   } else {
     RCLCPP_ERROR(node_->get_logger(), "Failed: %s", result->error_info.c_str());
     return {};
   }
 }
+
+
 
 
 

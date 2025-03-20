@@ -18,6 +18,9 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <fmt/core.h>
+#include <fmt/ranges.h> 
+
 
 #include "plansys2_planner/PlannerInterface.hpp"
 

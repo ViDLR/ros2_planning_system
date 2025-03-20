@@ -171,7 +171,7 @@ using CallbackReturnT =
 CallbackReturnT
 ExecutorNode::on_configure(const rclcpp_lifecycle::State & state)
 {
-  RCLCPP_INFO(get_logger(), "[%s] Configuring...", get_name());
+  // RCLCPP_INFO(get_logger(), "[%s] Configuring...", get_name());
 
   auto default_action_bt_xml_filename =
     this->get_parameter("default_action_bt_xml_filename").as_string();
@@ -247,7 +247,7 @@ ExecutorNode::on_configure(const rclcpp_lifecycle::State & state)
 CallbackReturnT
 ExecutorNode::on_activate(const rclcpp_lifecycle::State & state)
 {
-  RCLCPP_INFO(get_logger(), "[%s] Activating...", get_name());
+  // RCLCPP_INFO(get_logger(), "[%s] Activating...", get_name());
   dotgraph_pub_->on_activate();
   execution_info_pub_->on_activate();
   executing_plan_pub_->on_activate();

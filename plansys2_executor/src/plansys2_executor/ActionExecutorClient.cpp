@@ -47,7 +47,7 @@ ActionExecutorClient::ActionExecutorClient(
   status_.status_stamp = now();
   status_.node_name = get_name();
 
-  RCLCPP_INFO(this->get_logger(), "ActionExecutorClient created in namespace '%s'", team_name.c_str());
+  // RCLCPP_INFO(this->get_logger(), "ActionExecutorClient created in namespace '%s'", team_name.c_str());
 }
 
 

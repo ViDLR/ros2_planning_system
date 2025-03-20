@@ -34,7 +34,7 @@ PlannerNode::PlannerNode()
   lp_loader_("plansys2_core", "plansys2::PlanSolverBase"),
   default_ids_{},
   default_types_{},
-  solver_timeout_(15s)
+  solver_timeout_(300s)
 {
   declare_parameter("plan_solver_plugins", default_ids_);
   double timeout = solver_timeout_.seconds();

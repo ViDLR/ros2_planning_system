@@ -12,7 +12,7 @@ LifecycleServiceClient::LifecycleServiceClient(
 
 void LifecycleServiceClient::init()
 {
-  RCLCPP_INFO(this->get_logger(), "Initializing LifecycleServiceClient for %s", managed_node_.c_str());
+  // RCLCPP_INFO(this->get_logger(), "Initializing LifecycleServiceClient for %s", managed_node_.c_str());
   client_get_state_ = this->create_client<lifecycle_msgs::srv::GetState>(managed_node_ + "/get_state");
   client_change_state_ = this->create_client<lifecycle_msgs::srv::ChangeState>(managed_node_ + "/change_state");
 
@@ -21,7 +21,7 @@ void LifecycleServiceClient::init()
     RCLCPP_INFO(this->get_logger(), "Waiting for lifecycle services...");
   }
 
-  RCLCPP_INFO(this->get_logger(), "Initialized LifecycleServiceClient for %s", managed_node_.c_str());
+  // RCLCPP_INFO(this->get_logger(), "Initialized LifecycleServiceClient for %s", managed_node_.c_str());
 }
 
 unsigned int LifecycleServiceClient::get_state(std::chrono::seconds time_out)
