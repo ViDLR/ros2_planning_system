@@ -18,4 +18,5 @@ string[] arguments
 builtin_interfaces/Duration duration
 
 float32 completion
+float32 estimated_duration 
 string message_status

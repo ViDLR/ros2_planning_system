@@ -41,12 +41,12 @@ public:
     const std::string & domain, const std::string & problem,
     const std::string & node_namespace = "");
 
-  std::vector<plansys2_msgs::msg::Plan> getMultiPathPlan(
-    const std::string &domain, const std::string &problem,
-    const std::string &node_namespace = "",
-    const rclcpp::Duration solver_timeout = rclcpp::Duration(15, 0),
-    const std::string &mode = "full",
-    const std::vector<std::string> &paths = {"path1"});
+  std::map<std::string, plansys2_msgs::msg::Plan> getMultiPathPlan(
+  const std::string &domain, 
+  const std::string &problem,
+  const std::string &node_namespace,
+  const rclcpp::Duration solver_timeout,
+  const std::string &validation_report_path);
 
 private:
   rclcpp::Client<plansys2_msgs::srv::GetPlan>::SharedPtr

@@ -51,6 +51,7 @@ public:
 
   ExecutePlan::Feedback getFeedBack() {return feedback_;}
   std::optional<ExecutePlan::Result> getResult();
+  std::shared_ptr<rclcpp_action::Client<plansys2_msgs::action::ExecutePlan>> get_action_client();
 
 private:
   rclcpp::Node::SharedPtr node_;

@@ -189,6 +189,11 @@ ExecutorClient::execute_and_check_plan()
   return false;  // Plan finished
 }
 
+std::shared_ptr<rclcpp_action::Client<plansys2_msgs::action::ExecutePlan>>
+plansys2::ExecutorClient::get_action_client()
+{
+  return action_client_;
+}
 
 bool
 ExecutorClient::on_new_goal_received(const plansys2_msgs::msg::Plan & plan)

@@ -653,7 +653,7 @@ ExecutorNode::execute_plan()
 
   executing_plan_pub_->publish(*complete_plan_);
 
-  RCLCPP_INFO(get_logger(), "we enter from here ?");
+  // RCLCPP_INFO(get_logger(), "we enter from here ?");
 
   if (!init_plan_for_execution(runtime_info)) {
     result->result = plansys2_msgs::action::ExecutePlan::Result::FAILURE;
@@ -661,14 +661,14 @@ ExecutorNode::execute_plan()
     return;
   }
 
-  RCLCPP_INFO(get_logger(), "we finish too");
+  // RCLCPP_INFO(get_logger(), "we finish too");
 
   executor_state_ = EXECUTING_STATE;
 
   rclcpp::Rate rate(10);
   auto status = BT::NodeStatus::RUNNING;
 
-  RCLCPP_INFO(get_logger(), "before the while loop");
+  // RCLCPP_INFO(get_logger(), "before the while loop");
   while (status == BT::NodeStatus::RUNNING && !cancel_plan_requested_) {
     if (replan_requested_) {
       runtime_info.complete_plan = current_goal_handle_->get_goal()->plan;
@@ -709,7 +709,7 @@ ExecutorNode::execute_plan()
     rate.sleep();
   }
 
-  RCLCPP_INFO(get_logger(), "after");
+  // RCLCPP_INFO(get_logger(), "after");
 
   if (cancel_plan_requested_) {
     cancel_all_running_actions(runtime_info);

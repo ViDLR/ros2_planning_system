@@ -1,9 +1,12 @@
+# Request
 string domain
 string problem
-string mode  # "full" or "replan"
-string[] paths  # Only for replanning specific paths
+string validation_report_path
+
 ---
+# Response
 bool success
 string error_info
-plansys2_msgs/Plan[] plans  # List of plans, one per path
+string[] labels           # One label per plan (e.g., "0", "3_1", etc.)
+plansys2_msgs/Plan[] plans  # Plan per label (same order)
 

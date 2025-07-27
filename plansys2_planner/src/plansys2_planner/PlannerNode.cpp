@@ -188,20 +188,32 @@ PlannerNode::get_multi_path_plan_service_callback(
   const std::shared_ptr<plansys2_msgs::srv::GetPlanMultiPathPlan::Request> request,
   const std::shared_ptr<plansys2_msgs::srv::GetPlanMultiPathPlan::Response> response)
 {
-  std::string plan_mode = request->mode;
-  std::vector<std::string> target_paths = request->paths;
+  std::string validation_report_path = request->validation_report_path;
+  bool is_first_call = validation_report_path.empty() || !std::filesystem::exists(validation_report_path);
 
-  RCLCPP_INFO(this->get_logger(), "Received multi-path plan request. Mode: %s", plan_mode.c_str());
+  if (is_first_call) {
+    RCLCPP_INFO(this->get_logger(), "Received multi-path plan request. Mode: full (first call)");
+  } else {
+    RCLCPP_INFO(this->get_logger(), "Received multi-path plan request. Mode: partial replanning based on report [%s]", validation_report_path.c_str());
+  }
 
-  auto plans = solvers_.begin()->second->getMultiPathPlan(
-    request->domain, request->problem, get_namespace(), solver_timeout_, plan_mode, target_paths);
+  auto plan_map = solvers_.begin()->second->getMultiPathPlan(
+    request->domain, request->problem, get_namespace(),
+    solver_timeout_, validation_report_path);
 
-  if (!plans.empty()) {
+  if (!plan_map.empty()) {
     response->success = true;
-    response->plans = plans;
+
+    for (const auto &pair : plan_map) {
+      response->labels.push_back(pair.first);   // Keep the label (e.g., "3_0")
+      response->plans.push_back(pair.second);   // Add the corresponding plan
+    }
+
+    RCLCPP_INFO(this->get_logger(), "Returned %lu plans with labels.", plan_map.size());
   } else {
     response->success = false;
     response->error_info = "No valid multi-path plans found";
+    RCLCPP_WARN(this->get_logger(), "Multi-path planning failed.");
   }
 }
 
